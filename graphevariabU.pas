@@ -651,7 +651,7 @@ begin
     end;
 end; // AffichePosition
 
-procedure AfficheResidu;
+procedure AfficheResidu(var AHint: string);
 var i, k : integer;
     ref, residu, ecart : double;
     YY : string;
@@ -692,8 +692,71 @@ begin with pages[pageCourante] do begin
              ecart := valeurVar[fonctionTheorique[1].indexY,i]-valeurTheorique[1,i];
              YY := stEcart+FloatToStrF(ecart,ffGeneral,3,1);
           end;
-    FregressiMain.Aide.text := YY;
+    if YY <> '' then AHint := YY;
 end end; // AfficheResidu
+
+procedure UpdateLiveCoords;
+var mY, mCand : indiceMonde;
+    iCourbe : integer;
+    xr, yr : double;
+    sX, sY : string;
+    hasY : boolean;
+begin
+    if not monde[mondeX].defini or (monde[mondeX].A = 0) or
+       (origin.X < LimiteCourbe.Left) or (origin.X > LimiteCourbe.Right) or
+       (origin.Y < LimiteCourbe.Top) or (origin.Y > LimiteCourbe.Bottom) then begin
+       FRegressiMain.UpdateStatusCoords('');
+       exit;
+    end;
+    mY := mondeY;
+    if courbes.Count > 0 then begin
+       iCourbe := courbeProche(origin);
+       if (iCourbe >= 0) and (iCourbe < courbes.Count) then
+          mY := courbes[iCourbe].iMondeC;
+    end;
+    hasY := monde[mY].defini and (monde[mY].A <> 0);
+    if not hasY then begin
+       for mCand := mondeY to mondeSans do
+           if monde[mCand].defini and (monde[mCand].A <> 0) then begin
+              mY := mCand;
+              hasY := true;
+              break;
+           end;
+    end;
+    if not hasY then begin
+       FRegressiMain.UpdateStatusCoords('');
+       exit;
+    end;
+    try
+       MondeRT(origin, mY, xr, yr);
+       if IsNan(xr) or IsInfinite(xr) or IsNan(yr) or IsInfinite(yr) then begin
+          FRegressiMain.UpdateStatusCoords('');
+          exit;
+       end;
+       if OgPolaire in OptionGraphe then begin
+          if angleEnDegre then
+             sX := thetaMin + '=' + FormatGeneral(xr * 180 / Pi, 4) + #$00B0
+          else
+             sX := thetaMin + '=' + FormatGeneral(xr, 4) + ' rad';
+          if monde[mY].axe <> nil then
+             sY := 'r=' + monde[mY].axe.formatValeurEtUnite(yr)
+          else
+             sY := 'r=' + FormatGeneral(yr, 4);
+       end else begin
+          if monde[mondeX].axe <> nil then
+             sX := monde[mondeX].axe.formatNomEtUnite(xr)
+          else
+             sX := 'x=' + FormatGeneral(xr, 4);
+          if monde[mY].axe <> nil then
+             sY := monde[mY].axe.formatNomEtUnite(yr)
+          else
+             sY := 'y=' + FormatGeneral(yr, 4);
+       end;
+       FRegressiMain.UpdateStatusCoords(sX + '  |  ' + sY);
+    except
+       FRegressiMain.UpdateStatusCoords('');
+    end;
+end; // UpdateLiveCoords
 
 var deplacement : boolean;
     deltaM : double;
@@ -710,6 +773,7 @@ begin // PaintBoxMouseMove
    deplacement := ssLeft in Shift;
    origin.x := x;
    origin.Y := y;
+   UpdateLiveCoords;
    if FLegendDragging then begin
       if deplacement then begin
          FLegendCustomPos := True;
@@ -755,7 +819,7 @@ begin // PaintBoxMouseMove
                         paintBox.cursor := crSizeAll;
                end;
            if FCoordonneesPhys.ModeleEnCours and
-               (indexCourbeModele>=0) then afficheResidu
+               (indexCourbeModele>=0) then afficheResidu(hintLoc)
         end;
         curLigne : if (dessinLineCourant<>nil) then
             dessinLineCourant.affectePoint2(x,y);

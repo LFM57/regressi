@@ -217,6 +217,11 @@ type
     GrecAction: TAction;
     StatusBar: TStatusBar;
     Aide: TLabel;
+    StatusSep1: TLine;
+    StatusCoordsLabel: TLabel;
+    StatusSep2: TLine;
+    StatusPageLabel: TLabel;
+    StatusSep3: TLine;
     LineTransitionEffect1: TLineTransitionEffect;
     LineX: TLine;
     LineY: TLine;
@@ -353,6 +358,7 @@ type
     procedure CurseurBtnClick(Sender: TObject);
     procedure PaintBox1MouseMove(Sender: TObject; Shift: TShiftState; X,
       Y: Single);
+    procedure PaintBox1MouseLeave(Sender: TObject);
     procedure PaintBox1MouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Single);
     procedure PaintBox1MouseUp(Sender: TObject; Button: TMouseButton;
@@ -457,6 +463,7 @@ type
       Shift: TShiftState; X, Y: Single);
     procedure PaintBoxParamMouseMove(Sender: TObject; Shift: TShiftState; X,
       Y: Single);
+    procedure PaintBoxParamMouseLeave(Sender: TObject);
     procedure PaintBoxParamMouseUp(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Single);
     procedure ModeleGlbBtnClick(Sender: TObject);
@@ -525,6 +532,8 @@ type
     procedure MajResultatGlb;
     procedure MajResultatLatex(p : codePage);
     procedure VerifGrec(Sender : TObject;var Key: Word;var KeyChar: Char;shift : TshiftState);
+    procedure UpdateStatusCoords(const AText: string);
+    procedure UpdateStatusPageInfo;
   end;
 
 var
@@ -672,6 +681,8 @@ begin  // FormCreate
   PaintBoxResidu.visible := false;
   GrapheStat := TgrapheReg.create(paintBoxStat);
   grapheStat.zoneClipBoard := zoneClipBoardStat;
+  UpdateStatusCoords('');
+  UpdateStatusPageInfo;
 //  visible := true;
 end; // FormCreate
 
@@ -755,6 +766,8 @@ begin
      windowTab.ActiveTab := ValeursTab;
      WMRegMaj(MajVide);
      resetEnTete;
+     UpdateStatusCoords('');
+     UpdateStatusPageInfo;
 end;
 
 procedure TFRegressiMain.fileCloseItemClick(Sender: TObject);
@@ -1267,6 +1280,23 @@ begin
      for i := 1 to NbrePages do pages[i].numero := i;
      PanelNumPage.Text  := IntToStr(PageCourante)+'/'+IntToStr(NbrePages);
      CommentaireEdit.FontColor := couleurPages[pageCourante];
+     UpdateStatusPageInfo;
+end;
+
+procedure TFRegressiMain.UpdateStatusCoords(const AText: string);
+begin
+     if StatusCoordsLabel <> nil then
+        StatusCoordsLabel.Text := AText;
+end;
+
+procedure TFRegressiMain.UpdateStatusPageInfo;
+begin
+     if StatusPageLabel = nil then exit;
+     if (PageCourante > 0) and (NbrePages > 0) then
+        StatusPageLabel.Text := Format('Page %d/%d · N = %d',
+          [PageCourante, NbrePages, pages[PageCourante].nmes])
+     else
+        StatusPageLabel.Text := '';
 end;
 
 procedure TFRegressiMain.AboutItemClick(Sender: TObject);
@@ -1677,6 +1707,7 @@ begin
     grapheParamTab.visible := (NbrePages>2) and ((NbreConst+NbreParam)>1);
     if grapheParamTab.visible then
        MajGrapheParam;
+    UpdateStatusPageInfo;
 end;
 
 procedure TFRegressiMain.ZoomAutoBtnClick(Sender: TObject);
@@ -1917,6 +1948,7 @@ end;
 procedure TFRegressiMain.WindowTabChange(Sender: TObject);
 var i : integer;
 begin
+     UpdateStatusCoords('');
      if (windowTab.ActiveTab<>ValeursTab) and recompiler then
         Fvaleurs.recalculer;
      if windowTab.ActiveTab=GrapheTab then ;
@@ -2797,6 +2829,11 @@ begin
   graphe.PaintBoxMouseMove(Sender,Shift,X,Y)
 end;
 
+procedure TFRegressiMain.PaintBox1MouseLeave(Sender: TObject);
+begin
+  UpdateStatusCoords('');
+end;
+
 procedure TFRegressiMain.PaintBox1MouseUp(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Single);
 begin
@@ -2841,6 +2878,11 @@ procedure TFRegressiMain.PaintBoxParamMouseMove(Sender: TObject;
   Shift: TShiftState; X, Y: Single);
 begin
    grapheParam.PaintBoxMouseMove(Sender,Shift,X, Y)
+end;
+
+procedure TFRegressiMain.PaintBoxParamMouseLeave(Sender: TObject);
+begin
+   UpdateStatusCoords('');
 end;
 
 procedure TFRegressiMain.PaintBoxParamMouseUp(Sender: TObject;

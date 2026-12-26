@@ -116,7 +116,7 @@ object FRegressiMain: TFRegressiMain
     Align = Client
     FullSize = True
     Size.Width = 1094.000000000000000000
-    Size.Height = 481.000000000000000000
+    Size.Height = 479.000000000000000000
     Size.PlatformDefault = False
     TabHeight = 30.000000000000000000
     TabIndex = 3
@@ -392,6 +392,7 @@ object FRegressiMain: TFRegressiMain
               OnClick = PaintBox1Click
               OnDblClick = PaintBox1DblClick
               OnMouseDown = PaintBox1MouseDown
+              OnMouseLeave = PaintBox1MouseLeave
               OnMouseMove = PaintBox1MouseMove
               OnMouseUp = PaintBox1MouseUp
               OnMouseWheel = PaintBox1MouseWheel
@@ -1641,6 +1642,7 @@ object FRegressiMain: TFRegressiMain
           Size.Height = 421.000000000000000000
           Size.PlatformDefault = False
           OnMouseDown = PaintBoxParamMouseDown
+          OnMouseLeave = PaintBoxParamMouseLeave
           OnMouseMove = PaintBoxParamMouseMove
           OnMouseUp = PaintBoxParamMouseUp
           OnPaint = PaintBoxParamPaint
@@ -2005,27 +2007,99 @@ object FRegressiMain: TFRegressiMain
     end
   end
   object StatusBar: TStatusBar
-    Position.Y = 505.000000000000000000
+    Position.Y = 501.000000000000000000
     ShowSizeGrip = True
     Size.Width = 1094.000000000000000000
-    Size.Height = 24.000000000000000000
+    Size.Height = 26.000000000000000000
     Size.PlatformDefault = False
     object Aide: TLabel
       Align = Client
-      Size.Width = 1002.000000000000000000
-      Size.Height = 24.000000000000000000
+      Margins.Left = 8.000000000000000000
+      Margins.Right = 8.000000000000000000
+      Size.Width = 553.000000000000000000
+      Size.Height = 26.000000000000000000
       Size.PlatformDefault = False
+      TextSettings.Trimming = Character
+      TextSettings.WordWrap = False
       Text = 'S'#233'lectionner Fichier Nouveau ou Ouvrir'
+    end
+    object StatusSep1: TLine
+      Align = Right
+      HitTest = False
+      LineType = Left
+      Margins.Top = 4.000000000000000000
+      Margins.Bottom = 4.000000000000000000
+      Position.X = 569.000000000000000000
+      Position.Y = 4.000000000000000000
+      Size.Width = 1.000000000000000000
+      Size.Height = 18.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFFD1D5DB
+    end
+    object StatusCoordsLabel: TLabel
+      Align = Right
+      StyledSettings = [Family, Size, Style]
+      Margins.Left = 8.000000000000000000
+      Margins.Right = 8.000000000000000000
+      Position.X = 578.000000000000000000
+      Size.Width = 250.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.FontColor = xFF1F2937
+      TextSettings.HorzAlign = Trailing
+      TextSettings.Trimming = Character
+      TextSettings.WordWrap = False
+    end
+    object StatusSep2: TLine
+      Align = Right
+      HitTest = False
+      LineType = Left
+      Margins.Top = 4.000000000000000000
+      Margins.Bottom = 4.000000000000000000
+      Position.X = 836.000000000000000000
+      Position.Y = 4.000000000000000000
+      Size.Width = 1.000000000000000000
+      Size.Height = 18.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFFD1D5DB
+    end
+    object StatusPageLabel: TLabel
+      Align = Right
+      StyledSettings = [Family, Size, Style]
+      Margins.Left = 8.000000000000000000
+      Margins.Right = 8.000000000000000000
+      Position.X = 845.000000000000000000
+      Size.Width = 140.000000000000000000
+      Size.Height = 26.000000000000000000
+      Size.PlatformDefault = False
+      TextSettings.FontColor = xFF374151
+      TextSettings.HorzAlign = Center
+      TextSettings.Trimming = Character
+      TextSettings.WordWrap = False
+    end
+    object StatusSep3: TLine
+      Align = Right
+      HitTest = False
+      LineType = Left
+      Margins.Top = 4.000000000000000000
+      Margins.Bottom = 4.000000000000000000
+      Position.X = 993.000000000000000000
+      Position.Y = 4.000000000000000000
+      Size.Width = 1.000000000000000000
+      Size.Height = 18.000000000000000000
+      Size.PlatformDefault = False
+      Stroke.Color = xFFD1D5DB
     end
     object TrigoBtn: TButton
       Align = Right
       HelpType = htKeyword
       Images = ImagesData.ImagesList
       ImageIndex = 21
-      Margins.Right = 16.000000000000000000
-      Position.X = 1002.000000000000000000
+      Margins.Left = 6.000000000000000000
+      Margins.Right = 18.000000000000000000
+      Position.X = 1000.000000000000000000
       Size.Width = 76.000000000000000000
-      Size.Height = 24.000000000000000000
+      Size.Height = 26.000000000000000000
       Size.PlatformDefault = False
       TabOrder = 0
       Text = 'Angle'

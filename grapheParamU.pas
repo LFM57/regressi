@@ -193,6 +193,58 @@ begin
     curseurOsc[1].Repaint;
 end; // AffichePosition
 
+procedure UpdateLiveCoords;
+var mY, mCand : indiceMonde;
+    iCourbe : integer;
+    xr, yr : double;
+    sX, sY : string;
+    hasY : boolean;
+begin
+    if not monde[mondeX].defini or (monde[mondeX].A = 0) or
+       (origin.X < LimiteCourbe.Left) or (origin.X > LimiteCourbe.Right) or
+       (origin.Y < LimiteCourbe.Top) or (origin.Y > LimiteCourbe.Bottom) then begin
+       FRegressiMain.UpdateStatusCoords('');
+       exit;
+    end;
+    mY := mondeY;
+    if courbes.Count > 0 then begin
+       iCourbe := courbeProche(origin);
+       if (iCourbe >= 0) and (iCourbe < courbes.Count) then
+          mY := courbes[iCourbe].iMondeC;
+    end;
+    hasY := monde[mY].defini and (monde[mY].A <> 0);
+    if not hasY then begin
+       for mCand := mondeY to mondeSans do
+           if monde[mCand].defini and (monde[mCand].A <> 0) then begin
+              mY := mCand;
+              hasY := true;
+              break;
+           end;
+    end;
+    if not hasY then begin
+       FRegressiMain.UpdateStatusCoords('');
+       exit;
+    end;
+    try
+       MondeRT(origin, mY, xr, yr);
+       if IsNan(xr) or IsInfinite(xr) or IsNan(yr) or IsInfinite(yr) then begin
+          FRegressiMain.UpdateStatusCoords('');
+          exit;
+       end;
+       if monde[mondeX].axe <> nil then
+          sX := monde[mondeX].axe.formatNomEtUnite(xr)
+       else
+          sX := 'x=' + FormatGeneral(xr, 4);
+       if monde[mY].axe <> nil then
+          sY := monde[mY].axe.formatNomEtUnite(yr)
+       else
+          sY := 'y=' + FormatGeneral(yr, 4);
+       FRegressiMain.UpdateStatusCoords(sX + '  |  ' + sY);
+    except
+       FRegressiMain.UpdateStatusCoords('');
+    end;
+end; // UpdateLiveCoords
+
 var deplacement : boolean;
     deltaM : double;
     hintLoc : string;
@@ -206,6 +258,7 @@ begin // PaintBoxMouseMove
    mesureDelta := false;
    origin.x := x;
    origin.Y := y;
+   UpdateLiveCoords;
    case curseur of
         curZoomAv : if deplacement
            then begin
