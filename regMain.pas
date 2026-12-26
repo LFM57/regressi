@@ -156,16 +156,26 @@ type
     SplitterResidu: TSplitter;
     PaintBoxResidu: TPaintBox;
     PanelModele: TPanel;
+    SplitterModele: TSplitter;
+    PanelModeleExpr: TLayout;
+    LabelModeleExpr: TLabel;
+    SplitterModele1: TSplitter;
     PanelAjuste: TPanel;
+    LabelModeleParam: TLabel;
     ParamScrollBox: TScrollBox;
     Panel1: TPanel;
     AjusteBtn: TButton;
     TraceAutoCB: TCheckBox;
+    SplitterModele2: TSplitter;
+    PanelModeleRes: TLayout;
+    LabelModeleRes: TLabel;
     MemoResultat: TMemo;
     ModeleToolBar: TToolBar;
     OptionsModeleBtn: TButton;
     ModeleGrBtn: TButton;
     BornesBtn: TButton;
+    ResidusBtn: TButton;
+    ModeleIncertBtn: TButton;
     InitEquaDiffBtn: TButton;
     PopupMenuModele: TPopupMenu;
     FermerItem: TMenuItem;
@@ -289,6 +299,15 @@ type
     GrapheParamTab: TTabItem;
     GrapheParamTB: TToolBar;
     PanelModeleGlb: TPanel;
+    SplitterModeleGlb: TSplitter;
+    PanelModeleGlbExpr: TLayout;
+    LabelModeleGlbExpr: TLabel;
+    SplitterModeleGlb1: TSplitter;
+    PanelAjusteGlb: TPanel;
+    LabelModeleGlbParam: TLabel;
+    SplitterModeleGlb2: TSplitter;
+    PanelModeleGlbRes: TLayout;
+    LabelModeleGlbRes: TLabel;
     MemoResultatGlb: TMemo;
     MemoModeleGlb: TMemo;
     Panel2: TPanel;
@@ -658,7 +677,11 @@ begin  // FormCreate
   PanelAjuste.enabled := true;
   selectItem.IsChecked  := true;
   PanelModele.Visible := false;
+  SplitterModele.Visible := false;
   PanelModeleGlb.Visible := false;
+  SplitterModeleGlb.Visible := false;
+  ResidusBtn.IsPressed := false;
+  ModeleIncertBtn.IsPressed := TraceEllipse;
   GlobalDisableFocusEffect := true;
   PanelPage.Visible := false;
   MajFichierEnCours := true;
@@ -725,9 +748,7 @@ begin
             visible := true;
          end;
      end;
-     P := TpointF.Create(bornesBtn.position.X,BornesBtn.position.y);
-     P.Offset(0,3*bornesBtn.height+GrapheToolBar.Position.Y);
-     P := ClientToScreen(P);
+     P := BornesBtn.LocalToScreen(TPointF.Create(0, BornesBtn.Height));
      bornesMenu.popup(P.x,P.y);
 end;
 
@@ -2398,10 +2419,13 @@ procedure TFRegressiMain.IncertItemClick(Sender: TObject);
 begin
   if Sender is TMenuItem then
     TraceEllipse := (Sender as TMenuItem).IsChecked
+  else if (Sender is TButton) and (Sender as TButton).StaysPressed then
+    TraceEllipse := (Sender as TButton).IsPressed
   else
     TraceEllipse := not TraceEllipse;
   IncertItem.IsChecked := TraceEllipse;
   ModeleIncertItem.IsChecked := TraceEllipse;
+  ModeleIncertBtn.IsPressed := TraceEllipse;
   paintBox1.repaint;
 end;
 
@@ -2766,9 +2790,7 @@ end;
 procedure TFRegressiMain.OptionsModeleBtnClick(Sender: TObject);
 var P : TpointF;
 begin
-   P := TpointF.Create(optionsModeleBtn.position.X,optionsModeleBtn.position.y);
-   P.Offset(0,3*OptionsModeleBtn.height+GrapheToolBar.Position.Y);
-   P := ClientToScreen(P);
+   P := OptionsModeleBtn.LocalToScreen(TPointF.Create(0, OptionsModeleBtn.Height));
    popupMenuModele.popup(P.x,P.y);
 end;
 
@@ -2865,6 +2887,8 @@ begin
   incertItem.isChecked := traceEllipse;
   LegendeItem.IsChecked := graphe.ShowLegend;
   modeleIncertItem.isChecked := traceEllipse;
+  if ModeleIncertBtn.IsPressed <> traceEllipse then
+     ModeleIncertBtn.IsPressed := traceEllipse;
   grapheToolBar.enabled := graphe.grapheOK;
 end;
 
@@ -2925,6 +2949,7 @@ end;
 
 procedure TFRegressiMain.UpdateResiduVisibility;
 begin
+  ResidusBtn.IsPressed := ResidusItem.IsChecked;
   if ResidusItem.IsChecked and PanelModele.Visible then begin // pas le même ordre
     PaintBoxResidu.Visible := True;
     SplitterResidu.Visible := True;
@@ -3174,10 +3199,16 @@ begin
 end;
 
 procedure TFRegressiMain.ResidusItemClick(Sender: TObject);
+var NewState : boolean;
 begin
-     ResidusItem.IsChecked  := not ResidusItem.IsChecked ;
+     if Sender = ResidusBtn then
+        NewState := ResidusBtn.IsPressed
+     else
+        NewState := not ResidusItem.IsChecked;
+     ResidusItem.IsChecked := NewState;
+     ResidusBtn.IsPressed := NewState;
      UpdateResiduVisibility;
-     if ResidusItem.IsChecked  then begin
+     if NewState then begin
         WMRegMaj(MajModele);
         paintBoxResidu.height := panelCentral.height/3;
      end;
@@ -3300,7 +3331,11 @@ var i : integer;
 begin
    if not graphe.grapheOK then NouvelEtat := false;
    PanelModele.Visible := NouvelEtat;
+   SplitterModele.Visible := NouvelEtat;
+   if NouvelEtat and (PanelModele.Width < 240) then
+      PanelModele.Width := 310;
    UpdateResiduVisibility;
+   ModeleIncertBtn.IsPressed := TraceEllipse;
    FcoordonneesPhys.modeleEnCours := NouvelEtat;
    ModeleItem.IsChecked := NouvelEtat;
    ModeleBtn.IsPressed := NouvelEtat;
@@ -3330,6 +3365,9 @@ var i : integer;
 begin
    if not grapheParam.grapheOK then NouvelEtat := false;
    PanelModeleGlb.Visible := NouvelEtat;
+   SplitterModeleGlb.Visible := NouvelEtat;
+   if NouvelEtat and (PanelModeleGlb.Width < 240) then
+      PanelModeleGlb.Width := 300;
    FcoordonneesPhys.modeleEnCours := NouvelEtat;
    ModeleGlbBtn.IsPressed := NouvelEtat;
    if NouvelEtat
@@ -3381,39 +3419,44 @@ end;
 
 procedure TFRegressiMain.AjustePanelModele;
 const HauteurMini = 76;
-var hauteurAjuste,hauteurPanel,hauteurResultat : single;
+var hauteurAjuste, hauteurPanel, hauteurExpr, hauteurResultat : single;
 begin
-     hauteurPanel := ClientHeight-ModeleToolbar.height;
-// valeurs par défaut
-     HauteurAjuste := NbreParam*ParamGrid.defaultRowHeight+Panel1.height+16;
-     hauteurResultat := hauteurPanel-MemoModele.height-HauteurAjuste;
-// on teste si résultat pas trop petit
-     if (hauteurResultat<HauteurMini) then
-        if ((HauteurPanel-MemoModele.height-HauteurMini)>HauteurMini)
-           then HauteurAjuste := HauteurPanel-MemoModele.height-HauteurMini
- // on ajuste panelAjuste résultat à mini
-           else HauteurAjuste := HauteurPanel/3; // on divise en trois
-// on affecte
-     PanelAjuste.height := hauteurAjuste;
+     hauteurPanel := PanelModele.Height - ModeleToolBar.Height -
+                     SplitterModele1.Height - SplitterModele2.Height;
+     if hauteurPanel <= 0 then
+        hauteurPanel := ClientHeight - ModeleToolBar.Height - 12;
+     hauteurExpr := PanelModeleExpr.Height;
+     HauteurAjuste := NbreParam * ParamGrid.DefaultRowHeight + Panel1.Height +
+                      LabelModeleParam.Height + 16;
+     if HauteurAjuste < HauteurMini then
+        HauteurAjuste := HauteurMini;
+     hauteurResultat := hauteurPanel - hauteurExpr - HauteurAjuste;
+     if (hauteurResultat < HauteurMini) then
+        if ((hauteurPanel - hauteurExpr - HauteurMini) > HauteurMini)
+           then HauteurAjuste := hauteurPanel - hauteurExpr - HauteurMini
+           else HauteurAjuste := Max(HauteurMini, hauteurPanel / 3);
+     PanelAjuste.Height := HauteurAjuste;
 end;
 
 procedure TFRegressiMain.AjustePanelModeleGlb;
 const HauteurMini = 76;
-var hauteurAjuste,hauteurPanel,hauteurResultat : single;
+var hauteurAjuste, hauteurPanel, hauteurExpr, hauteurResultat : single;
 begin
-     hauteurPanel := PanelModeleGlb.height;
-     if hauteurPanel<=0 then hauteurPanel := ClientHeight-GrapheParamTB.height;
-// valeurs par défaut
-     HauteurAjuste := NbreParamGlb*ParamGlbGrid.defaultRowHeight+Panel2.height+16;
-     hauteurResultat := hauteurPanel-MemoModeleGlb.height-HauteurAjuste;
-// on teste si résultat pas trop petit
-     if (hauteurResultat<HauteurMini) then
-        if ((HauteurPanel-MemoModeleGlb.height-HauteurMini)>HauteurMini)
-           then HauteurAjuste := HauteurPanel-MemoModeleGlb.height-HauteurMini
- // on ajuste ScrollBoxParam résultat à mini
-           else HauteurAjuste := HauteurPanel/3; // on divise en trois
-// on affecte
-     ScrollBoxParam.height := hauteurAjuste;
+     hauteurPanel := PanelModeleGlb.Height -
+                     SplitterModeleGlb1.Height - SplitterModeleGlb2.Height;
+     if hauteurPanel <= 0 then
+        hauteurPanel := ClientHeight - GrapheParamTB.Height - 12;
+     hauteurExpr := PanelModeleGlbExpr.Height;
+     HauteurAjuste := NbreParamGlb * ParamGlbGrid.DefaultRowHeight + Panel2.Height +
+                      LabelModeleGlbParam.Height + 16;
+     if HauteurAjuste < HauteurMini then
+        HauteurAjuste := HauteurMini;
+     hauteurResultat := hauteurPanel - hauteurExpr - HauteurAjuste;
+     if (hauteurResultat < HauteurMini) then
+        if ((hauteurPanel - hauteurExpr - HauteurMini) > HauteurMini)
+           then HauteurAjuste := hauteurPanel - hauteurExpr - HauteurMini
+           else HauteurAjuste := Max(HauteurMini, hauteurPanel / 3);
+     PanelAjusteGlb.Height := HauteurAjuste;
 end;
 
 procedure TFRegressiMain.AnimationBtnClick(Sender: TObject);
@@ -3450,8 +3493,11 @@ begin
              graphe.ConstruitModele;
              InitEquaDiffBtn.visible := (fonctionTheorique[1].genreC=g_diff2) or
               ( ajusteOrigine and (fonctionTheorique[1].genreC=g_diff1) );
-             if InitEquaDiffBtn.visible then
-             InitEquaDiffAction.hint := hInitialise+fonctionTheorique[1].addrYp.nom+'0 ';
+             if InitEquaDiffBtn.visible then begin
+                InitEquaDiffAction.hint := hInitialise+fonctionTheorique[1].addrYp.nom+'0 ';
+                if PanelModele.Width < 340 then
+                   PanelModele.Width := 340;
+             end;
              for i := 1 to NbreParam do
                  pages[pageCourante].nomParam[i] := parametres[i].nom;
              for i := succ(NbreParam) to maxParametres do
@@ -3867,6 +3913,16 @@ begin
      LatexMenu.Text := 'Export LaTeX…';
      MonteCarloItem.Text := 'Monte-Carlo';
 
+     LabelModeleExpr.Text := 'Model expression';
+     LabelModeleParam.Text := 'Parameters';
+     LabelModeleRes.Text := 'Results';
+     LabelModeleGlbExpr.Text := 'Model expression';
+     LabelModeleGlbParam.Text := 'Parameters';
+     LabelModeleGlbRes.Text := 'Results';
+     ResidusBtn.Text := 'Resid.';
+     ResidusBtn.Hint := 'Show/hide residuals graph';
+     ModeleIncertBtn.Hint := 'Uncertainties and χ²';
+
   end;
   if langue=fr then begin
      exitItem.Text := 'Quitter Regressi';
@@ -3917,6 +3973,16 @@ begin
      OptiqueItem.Text := 'Optique…';
      LatexMenu.Text := 'Exporter LaTeX…';
      MonteCarloItem.Text := 'Monte-Carlo';
+
+     LabelModeleExpr.Text := 'Expression du modèle';
+     LabelModeleParam.Text := 'Paramètres';
+     LabelModeleRes.Text := 'Résultats';
+     LabelModeleGlbExpr.Text := 'Expression du modèle';
+     LabelModeleGlbParam.Text := 'Paramètres';
+     LabelModeleGlbRes.Text := 'Résultats';
+     ResidusBtn.Text := 'Résidus';
+     ResidusBtn.Hint := 'Afficher/masquer le graphe des résidus';
+     ModeleIncertBtn.Hint := 'Incertitudes et χ²';
   end;
 end;
 
