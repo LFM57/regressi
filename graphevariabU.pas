@@ -878,6 +878,8 @@ begin // PaintBoxMouseMove
                    else paintBox.cursor := crHandPoint;
            end;
    end;
+   if (hintLoc = '') and (curseur <> curSelect) and (curseur <> curMove) then
+      hintLoc := FRegressiMain.GetActiveToolHint(curseur);
    FregressiMain.Aide.text := hintLoc;
    paintBox.hint := hintLoc;
 end; // PaintBoxMouseMove
@@ -951,6 +953,7 @@ begin
        CurOrigineItem.IsChecked := (curseur = curOrigine);
        CurReticuleModeleItem.IsChecked := (curseur = curReticuleModele);
        TangenteItem.IsChecked := (curseur = curEquivalence);
+       UpdateActiveToolIndicator(curseur, False);
      end;
 end; // SetPenBrush
 

@@ -329,6 +329,8 @@ begin // PaintBoxMouseMove
            end;
         curEquivalence : hintLoc := hEquivalence;
    end;
+   if (hintLoc = '') and (curseur <> curSelect) and (curseur <> curMove) then
+      hintLoc := FRegressiMain.GetActiveToolHint(curseur);
    FregressiMain.Aide.text := hintLoc;
    paintBox.hint := hintLoc;
 end; // PaintBoxMouseMove
@@ -346,7 +348,10 @@ begin
          else paintBox.cursor := crCross;
      end;// case curseur
      curseurOsc[1].visible := curseur in [curReticule,curReticuleData];
-     if curseur=curSelect then FRegressiMain.SelectItem.IsChecked  := true;
+     if FRegressiMain <> nil then begin
+        if curseur=curSelect then FRegressiMain.SelectItem.IsChecked := true;
+        FRegressiMain.UpdateActiveToolIndicator(curseur, True);
+     end;
 end; // SetPenBrush
 
 procedure TgrapheParam.PaintBoxMouseDown(Sender: TObject; Button: TMouseButton;

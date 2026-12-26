@@ -146,12 +146,27 @@ type
     PanelCentral: TPanel;
     GrapheToolBar: TToolBar;
     CurseurBtn: TButton;
+    CurseurBtnHighlight: TRectangle;
+    ActiveToolPill: TRectangle;
+    ActiveToolLabel: TLabel;
+    ActiveToolResetBtn: TSpeedButton;
     CoordonneesBtn: TButton;
     ZoomAutoBtn: TButton;
     ZoomBtn: TButton;
     ZoomArrBtn: TButton;
     VecteursBtn: TButton;
     ModeleBtn: TButton;
+    CopierGrapheBtn: TButton;
+    ExportPngBtn: TButton;
+    AffichageBtn: TButton;
+    AffichageMenu: TPopupMenu;
+    AffIncertItem: TMenuItem;
+    AffLegendeItem: TMenuItem;
+    AffSep1: TMenuItem;
+    AffPropCourbeItem: TMenuItem;
+    AffSep2: TMenuItem;
+    AffCopierImgItem: TMenuItem;
+    AffExportPngItem: TMenuItem;
     PaintBox1: TPaintBox;
     SplitterResidu: TSplitter;
     PaintBoxResidu: TPaintBox;
@@ -325,6 +340,10 @@ type
     CoordonneesGlbBtn: TButton;
     ZoomGlbBtn: TButton;
     CurseurGlbBtn: TButton;
+    CurseurGlbBtnHighlight: TRectangle;
+    ActiveToolGlbPill: TRectangle;
+    ActiveToolGlbLabel: TLabel;
+    ActiveToolGlbResetBtn: TSpeedButton;
     AjusteGlbBtn: TButton;
     procedure FormCreate(Sender: TObject);
     procedure UpdateMenuItems(Sender: TObject);
@@ -379,6 +398,9 @@ type
     procedure ResidusItemClick(Sender: TObject);
     procedure ModeleBtnClick(Sender: TObject);
     procedure CurseurBtnClick(Sender: TObject);
+    procedure ActiveToolResetBtnClick(Sender: TObject);
+    procedure AffichageBtnClick(Sender: TObject);
+    procedure AffichageMenuPopup(Sender: TObject);
     procedure PaintBox1MouseMove(Sender: TObject; Shift: TShiftState; X,
       Y: Single);
     procedure PaintBox1MouseLeave(Sender: TObject);
@@ -558,6 +580,8 @@ type
     procedure UpdateStatusCoords(const AText: string);
     procedure UpdateStatusPageInfo;
     procedure SetPanelAnimation(NouvelEtat: boolean);
+    procedure UpdateActiveToolIndicator(ACurseur: Tcurseur; AIsParamGraph: boolean = False);
+    function GetActiveToolHint(ACurseur: Tcurseur): string;
   end;
 
 var
@@ -715,6 +739,8 @@ begin  // FormCreate
   grapheStat.zoneClipBoard := zoneClipBoardStat;
   UpdateStatusCoords('');
   UpdateStatusPageInfo;
+  UpdateActiveToolIndicator(curSelect, False);
+  UpdateActiveToolIndicator(curSelect, True);
 //  visible := true;
 end; // FormCreate
 
@@ -803,6 +829,8 @@ begin
      resetEnTete;
      UpdateStatusCoords('');
      UpdateStatusPageInfo;
+     UpdateActiveToolIndicator(curSelect, False);
+     UpdateActiveToolIndicator(curSelect, True);
 end;
 
 procedure TFRegressiMain.fileCloseItemClick(Sender: TObject);
@@ -814,9 +842,7 @@ end;
 procedure TFRegressiMain.VecteursBtnClick(Sender: TObject);
 var P : TPointF;
 begin
-     P := TpointF.Create(vecteursBtn.position.X,vecteursBtn.position.y);
-     P.Offset(0,vecteursBtn.height+GrapheToolBar.Position.Y);
-     P := ClientToScreen(P);
+     P := VecteursBtn.LocalToScreen(TPointF.Create(0, VecteursBtn.Height));
      vecteursMenu.popup(P.x,P.y);
 end;
 
@@ -1147,6 +1173,19 @@ begin
         else BarreEspace;
         keyChar := #0;
         key := 0;
+    end
+    else if (Key = vkEscape) and
+            ((ActiveControl = nil) or (not (ActiveControl is TEdit) and not (ActiveControl is TMemo))) then begin
+        if (WindowTab.ActiveTab = GrapheTab) and (graphe <> nil) and (graphe.curseur <> curSelect) then begin
+           graphe.setPenBrush(curSelect);
+           Key := 0;
+           KeyChar := #0;
+        end
+        else if (WindowTab.ActiveTab = GrapheParamTab) and (grapheParam <> nil) and (grapheParam.curseur <> curSelect) then begin
+           grapheParam.setPenBrush(curSelect);
+           Key := 0;
+           KeyChar := #0;
+        end;
     end;
 end;
 
@@ -1361,6 +1400,7 @@ var i,j,m : integer;
     UnitePrec : string;
 begin with graphe do begin
     Curseur := curSelect;
+    UpdateActiveToolIndicator(curSelect, False);
     IsModeleMagnum := false;
     j := 1;
     m := mondeY;
@@ -1403,6 +1443,8 @@ begin
        end;
        for i := 1 to NbrePages do pages[i].modeleErrone := false;
        if not graphe.configCharge then RazCoord;
+       UpdateActiveToolIndicator(graphe.curseur, False);
+       UpdateActiveToolIndicator(grapheParam.curseur, True);
        setPanelModele(OuvrirModele);
        setPanelModeleGlb(false);
        FValeurs.Feuillets.ActiveTab := FValeurs.ExpSheet;
@@ -1440,6 +1482,7 @@ begin
         majFichierEnCours := true;
         configCharge := false;
         curseur := curSelect;
+        UpdateActiveToolIndicator(curSelect, False);
         Modif := [gmXY];
         grapheOK := false;
         OptionGraphe := OptionGrapheDefault;
@@ -1617,6 +1660,7 @@ var c : integer;
 begin
     with grapheParam do begin
         curseur := curSelect;
+        UpdateActiveToolIndicator(curSelect, True);
         Modif := [gmXY];
         grapheOK := false;
         OptionGraphe := OptionGrapheDefault;
@@ -1986,8 +2030,10 @@ begin
      UpdateStatusCoords('');
      if (windowTab.ActiveTab<>ValeursTab) and recompiler then
         Fvaleurs.recalculer;
-     if windowTab.ActiveTab=GrapheTab then ;
-     if windowTab.ActiveTab=GrapheParamTab then ;
+     if (windowTab.ActiveTab=GrapheTab) and (graphe <> nil) then
+        UpdateActiveToolIndicator(graphe.curseur, False);
+     if (windowTab.ActiveTab=GrapheParamTab) and (grapheParam <> nil) then
+        UpdateActiveToolIndicator(grapheParam.curseur, True);
      if windowTab.ActiveTab=StatTab then begin
         statistiqueOpen;
         ListeNom.enabled := false;
@@ -2441,13 +2487,19 @@ begin
     TraceEllipse := not TraceEllipse;
   IncertItem.IsChecked := TraceEllipse;
   ModeleIncertItem.IsChecked := TraceEllipse;
+  AffIncertItem.IsChecked := TraceEllipse;
   ModeleIncertBtn.IsPressed := TraceEllipse;
   paintBox1.repaint;
 end;
 
 procedure TFRegressiMain.LegendeItemClick(Sender: TObject);
 begin
-  graphe.ShowLegend := LegendeItem.IsChecked;
+  if Sender is TMenuItem then
+    graphe.ShowLegend := (Sender as TMenuItem).IsChecked
+  else
+    graphe.ShowLegend := not graphe.ShowLegend;
+  LegendeItem.IsChecked := graphe.ShowLegend;
+  AffLegendeItem.IsChecked := graphe.ShowLegend;
   paintBox1.repaint;
 end;
 
@@ -2600,11 +2652,8 @@ var P : TPointF;
 begin
      addModeleItem.enabled := (pageCourante > 0) and pages[pageCourante].modeleCalcule and (NbreModele > 0);
      CurOrigineItem.enabled := not graphe.superposePage;
-     P := TpointF.Create(curseurBtn.position.X,curseurBtn.position.y);
-     P.Offset(0,3*curseurBtn.height+GrapheToolBar.Position.Y);
-     P := ClientToScreen(P);
+     P := CurseurBtn.LocalToScreen(TPointF.Create(0, CurseurBtn.Height));
      curseurMenu.popup(P.x,P.y);
-     editBidon.setFocus;
 end;
 
 procedure TFRegressiMain.CurseurGlbBtnClick(Sender: TObject);
@@ -2612,11 +2661,148 @@ var P : TPointF;
 begin
      addModeleItem.enabled := false;
      CurOrigineItem.enabled := false;
-     P := TpointF.Create(CurseurGlbBtn.position.X,CurseurGlbBtn.position.y);
-     P.Offset(0,3*CurseurGlbBtn.height);
-     P := ClientToScreen(P);
+     P := CurseurGlbBtn.LocalToScreen(TPointF.Create(0, CurseurGlbBtn.Height));
      curseurMenu.popup(P.x,P.y);
-     editBidon.setFocus;
+end;
+
+procedure TFRegressiMain.ActiveToolResetBtnClick(Sender: TObject);
+begin
+     if (Sender = ActiveToolGlbResetBtn) or (WindowTab.ActiveTab = GrapheParamTab) then begin
+        if grapheParam <> nil then
+           grapheParam.setPenBrush(curSelect);
+     end else begin
+        if graphe <> nil then
+           graphe.setPenBrush(curSelect);
+     end;
+end;
+
+procedure TFRegressiMain.AffichageBtnClick(Sender: TObject);
+var P : TPointF;
+begin
+     P := AffichageBtn.LocalToScreen(TPointF.Create(0, AffichageBtn.Height));
+     AffichageMenu.Popup(P.X, P.Y);
+end;
+
+procedure TFRegressiMain.AffichageMenuPopup(Sender: TObject);
+begin
+     AffIncertItem.IsChecked := TraceEllipse;
+     AffLegendeItem.IsChecked := (graphe <> nil) and graphe.ShowLegend;
+     AffPropCourbeItem.Enabled := (graphe <> nil) and graphe.grapheOK and (graphe.courbes.Count > 0);
+     AffCopierImgItem.Enabled := (graphe <> nil) and graphe.grapheOK;
+     AffExportPngItem.Enabled := (graphe <> nil) and graphe.grapheOK;
+end;
+
+function TFRegressiMain.GetActiveToolHint(ACurseur: Tcurseur): string;
+begin
+     if Langue = en then begin
+        case ACurseur of
+           curTexte:          Result := 'Click on graph to place text · Esc: Standard';
+           curLigne:          Result := 'Click and drag to draw a line · Esc: Standard';
+           curEfface:         Result := 'Click and drag to hide/erase points · Esc: Standard';
+           curReticule:       Result := 'Space: mark position · Esc: Standard';
+           curReticuleData:   Result := 'Drag along points · Space: mark · Esc: Standard';
+           curReticuleModele: Result := 'Drag along model · Space: mark · Esc: Standard';
+           curOrigine:        Result := 'Click to set X-axis origin · Esc: Standard';
+           curZoomAv:         Result := 'Click and drag to zoom in · Esc: Standard';
+           curBornes:         Result := 'Click and drag to set model bounds · Esc: Standard';
+           curEquivalence:    Result := 'Click near equivalence point · Esc: Standard';
+           else               Result := '';
+        end;
+     end else begin
+        case ACurseur of
+           curTexte:          Result := 'Cliquer sur le graphe pour placer un texte · Esc : Standard';
+           curLigne:          Result := 'Cliquer-glisser pour tracer une ligne · Esc : Standard';
+           curEfface:         Result := 'Cliquer-glisser pour masquer/supprimer des points · Esc : Standard';
+           curReticule:       Result := stBarreReticule;
+           curReticuleData:   Result := 'Glisser sur les points · Espace : marquer · Esc : Standard';
+           curReticuleModele: Result := hReticuleModele;
+           curOrigine:        Result := 'Cliquer pour définir l''origine des abscisses · Esc : Standard';
+           curZoomAv:         Result := 'Cliquer-glisser pour zoomer une zone · Esc : Standard';
+           curBornes:         Result := 'Cliquer-glisser pour définir les bornes du modèle · Esc : Standard';
+           curEquivalence:    Result := 'Cliquer près du point d''équivalence · Esc : Standard';
+           else               Result := '';
+        end;
+     end;
+end;
+
+procedure TFRegressiMain.UpdateActiveToolIndicator(ACurseur: Tcurseur; AIsParamGraph: boolean = False);
+var
+     ToolName, ToolHint: string;
+     Btn: TButton;
+     Highlight: TRectangle;
+     Pill: TRectangle;
+     Lbl: TLabel;
+     PillW: Single;
+begin
+     if ACurseur = curMove then Exit;
+     if AIsParamGraph then begin
+        Btn := CurseurGlbBtn;
+        Highlight := CurseurGlbBtnHighlight;
+        Pill := ActiveToolGlbPill;
+        Lbl := ActiveToolGlbLabel;
+     end else begin
+        Btn := CurseurBtn;
+        Highlight := CurseurBtnHighlight;
+        Pill := ActiveToolPill;
+        Lbl := ActiveToolLabel;
+     end;
+     if (Btn = nil) or (Highlight = nil) or (Pill = nil) or (Lbl = nil) then Exit;
+
+     if Langue = en then begin
+        case ACurseur of
+           curTexte:          ToolName := 'Text';
+           curLigne:          ToolName := 'Line';
+           curEfface:         ToolName := 'Eraser';
+           curReticule:       ToolName := 'Free reticle';
+           curReticuleData:   ToolName := 'Data reticle';
+           curReticuleModele: ToolName := 'Model reticle';
+           curOrigine:        ToolName := 'Origin';
+           curZoomAv:         ToolName := 'Zoom';
+           curBornes:         ToolName := 'Bounds';
+           curEquivalence:    ToolName := 'Equivalence';
+           else               ToolName := '';
+        end;
+     end else begin
+        case ACurseur of
+           curTexte:          ToolName := 'Texte';
+           curLigne:          ToolName := 'Ligne';
+           curEfface:         ToolName := 'Gomme';
+           curReticule:       ToolName := 'Réticule libre';
+           curReticuleData:   ToolName := 'Réticule données';
+           curReticuleModele: ToolName := 'Réticule modèle';
+           curOrigine:        ToolName := 'Origine';
+           curZoomAv:         ToolName := 'Loupe';
+           curBornes:         ToolName := 'Bornes';
+           curEquivalence:    ToolName := 'Équivalence';
+           else               ToolName := '';
+        end;
+     end;
+     ToolHint := GetActiveToolHint(ACurseur);
+
+     if ToolName <> '' then begin
+        Lbl.Text := ToolName;
+        PillW := Length(ToolName) * 7.2 + 44;
+        if PillW < 92 then PillW := 92;
+        if PillW > 175 then PillW := 175;
+        Pill.Width := PillW;
+        Pill.Visible := True;
+        Highlight.Visible := True;
+        Btn.StyledSettings := [TStyledSetting.Family, TStyledSetting.Size];
+        Btn.TextSettings.FontColor := $FF1D4ED8;
+        Btn.TextSettings.Font.Style := [TFontStyle.fsBold];
+        if ((not AIsParamGraph) and (WindowTab.ActiveTab = GrapheTab)) or
+           (AIsParamGraph and (WindowTab.ActiveTab = GrapheParamTab)) then
+           Aide.Text := ToolHint;
+     end else begin
+        Pill.Visible := False;
+        Highlight.Visible := False;
+        Btn.StyledSettings := [TStyledSetting.Family, TStyledSetting.Size,
+                               TStyledSetting.Style, TStyledSetting.FontColor];
+        Btn.TextSettings.Font.Style := [];
+        if ((not AIsParamGraph) and (WindowTab.ActiveTab = GrapheTab)) or
+           (AIsParamGraph and (WindowTab.ActiveTab = GrapheParamTab)) then
+           Aide.Text := '';
+     end;
 end;
 
 procedure TFRegressiMain.CurseurMenuPopup(Sender: TObject);
@@ -2674,7 +2860,7 @@ begin with FcoordonneesPhys do begin
         modelePermis := NbreModele>0;
         centreForm(FcoordonneesPhys);
         if FcoordonneesPhys.ShowModal=mrOK then begin
-           graphe.Curseur := curSelect;
+           graphe.setPenBrush(curSelect);
            include(graphe.modif,gmXY);
            if (graphe.coordonnee[1].nomX<>oldNomX) or
               (graphe.coordonnee[1].nomY<>oldNomY) then begin
@@ -2703,7 +2889,7 @@ begin with FcoordonneesPhys do with grapheParam do begin
         modelePermis := NbreModeleGlb>0;
         centreForm(FcoordonneesPhys);
         if FcoordonneesPhys.ShowModal=mrOK then begin
-           Curseur := curSelect;
+           setPenBrush(curSelect);
            include(modif,gmXY);
            if (coordonnee[1].nomX<>oldNomX) or
               (coordonnee[1].nomY<>oldNomY) then begin
@@ -2901,7 +3087,9 @@ begin
      (courbes[0].varX<>nil) and (courbes[0].varY<>nil) and
      (courbes[0].varX<>grandeurs[0]) and (courbes[0].varY<>grandeurs[0]);
   incertItem.isChecked := traceEllipse;
+  AffIncertItem.IsChecked := traceEllipse;
   LegendeItem.IsChecked := graphe.ShowLegend;
+  AffLegendeItem.IsChecked := graphe.ShowLegend;
   modeleIncertItem.isChecked := traceEllipse;
   if ModeleIncertBtn.IsPressed <> traceEllipse then
      ModeleIncertBtn.IsPressed := traceEllipse;
@@ -3136,6 +3324,7 @@ end;
 
 procedure TFRegressiMain.ProprieteCourbeClick(Sender: TObject);
 begin
+  if (graphe = nil) or (graphe.courbes.Count = 0) then exit;
   if PropCourbeForm=nil then application.CreateForm(TPropCourbeForm,PropCourbeForm);
   if (graphe.iPropCourbe>=graphe.courbes.Count) or
      (graphe.iPropCourbe<0) then graphe.iPropCourbe := 0;
@@ -3946,6 +4135,21 @@ begin
      ResidusBtn.Text := 'Resid.';
      ResidusBtn.Hint := 'Show/hide residuals graph';
      ModeleIncertBtn.Hint := 'Uncertainties and χ²';
+     CopierGrapheBtn.Text := 'Copy';
+     CopierGrapheBtn.Hint := 'Copy graph image to clipboard';
+     ExportPngBtn.Text := 'PNG';
+     ExportPngBtn.Hint := 'Export graph as PNG';
+     AffichageBtn.Text := 'Display';
+     AffichageBtn.Hint := 'Display options and curve properties';
+     AffIncertItem.Text := 'Uncertainties';
+     AffLegendeItem.Text := 'Legend';
+     AffPropCourbeItem.Text := 'Curve properties…';
+     AffCopierImgItem.Text := 'Copy image';
+     AffExportPngItem.Text := 'Export PNG…';
+     ActiveToolResetBtn.Hint := 'Return to Standard mode (Esc)';
+     ActiveToolGlbResetBtn.Hint := 'Return to Standard mode (Esc)';
+     if graphe <> nil then UpdateActiveToolIndicator(graphe.curseur, False);
+     if grapheParam <> nil then UpdateActiveToolIndicator(grapheParam.curseur, True);
 
   end;
   if langue=fr then begin
@@ -4007,6 +4211,21 @@ begin
      ResidusBtn.Text := 'Résidus';
      ResidusBtn.Hint := 'Afficher/masquer le graphe des résidus';
      ModeleIncertBtn.Hint := 'Incertitudes et χ²';
+     CopierGrapheBtn.Text := 'Copier';
+     CopierGrapheBtn.Hint := 'Copier l''image du graphe dans le presse-papiers';
+     ExportPngBtn.Text := 'PNG';
+     ExportPngBtn.Hint := 'Exporter le graphe au format PNG';
+     AffichageBtn.Text := 'Affichage';
+     AffichageBtn.Hint := 'Options d''affichage et propriétés de courbe';
+     AffIncertItem.Text := 'Incertitudes';
+     AffLegendeItem.Text := 'Légende';
+     AffPropCourbeItem.Text := 'Propriétés courbe…';
+     AffCopierImgItem.Text := 'Copier image';
+     AffExportPngItem.Text := 'Exporter PNG…';
+     ActiveToolResetBtn.Hint := 'Revenir au mode Standard (Esc)';
+     ActiveToolGlbResetBtn.Hint := 'Revenir au mode Standard (Esc)';
+     if graphe <> nil then UpdateActiveToolIndicator(graphe.curseur, False);
+     if grapheParam <> nil then UpdateActiveToolIndicator(grapheParam.curseur, True);
   end;
 end;
 

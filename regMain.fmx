@@ -217,20 +217,35 @@ object FRegressiMain: TFRegressiMain
           StyleLookup = 'PanelCentralStyle1'
           TabOrder = 0
           object GrapheToolBar: TToolBar
-            Size.Width = 834.000000000000000000
+            Size.Width = 778.000000000000000000
             Size.Height = 30.000000000000000000
             Size.PlatformDefault = False
             TabOrder = 0
             OnKeyDown = FormKeyDown
+            object ModeleBtn: TButton
+              StaysPressed = True
+              Align = Left
+              Images = ImagesData.ImagesList
+              ImageIndex = 19
+              Margins.Top = 1.000000000000000000
+              Margins.Bottom = 1.000000000000000000
+              Position.Y = 1.000000000000000000
+              Size.Width = 72.000000000000000000
+              Size.Height = 28.000000000000000000
+              Size.PlatformDefault = False
+              TabOrder = 7
+              Text = 'Mod'#232'le'
+              OnClick = ModeleBtnClick
+            end
             object CurseurBtn: TButton
               Align = Left
               Images = ImagesData.ImagesList
               ImageIndex = 49
               Margins.Top = 1.000000000000000000
               Margins.Bottom = 1.000000000000000000
-              Position.X = 80.000000000000000000
+              Position.X = 72.000000000000000000
               Position.Y = 1.000000000000000000
-              Size.Width = 80.000000000000000000
+              Size.Width = 76.000000000000000000
               Size.Height = 28.000000000000000000
               Size.PlatformDefault = False
               StyleLookup = 'CurseurBtnStyle1'
@@ -238,6 +253,69 @@ object FRegressiMain: TFRegressiMain
               Text = 'Outils gr.'
               TextSettings.WordWrap = True
               OnClick = CurseurBtnClick
+              object CurseurBtnHighlight: TRectangle
+                Align = Client
+                Fill.Color = x282563EB
+                HitTest = False
+                Margins.Left = 1.000000000000000000
+                Margins.Top = 1.000000000000000000
+                Margins.Right = 1.000000000000000000
+                Margins.Bottom = 1.000000000000000000
+                Size.Width = 74.000000000000000000
+                Size.Height = 26.000000000000000000
+                Size.PlatformDefault = False
+                Stroke.Color = xFF2563EB
+                Stroke.Thickness = 1.500000000000000000
+                Visible = False
+                XRadius = 3.000000000000000000
+                YRadius = 3.000000000000000000
+              end
+            end
+            object ActiveToolPill: TRectangle
+              Align = Left
+              Fill.Color = xFFDBEAFE
+              Margins.Left = 4.000000000000000000
+              Margins.Top = 3.000000000000000000
+              Margins.Right = 4.000000000000000000
+              Margins.Bottom = 3.000000000000000000
+              Padding.Left = 8.000000000000000000
+              Padding.Right = 2.000000000000000000
+              Position.X = 152.000000000000000000
+              Position.Y = 3.000000000000000000
+              Size.Width = 140.000000000000000000
+              Size.Height = 24.000000000000000000
+              Size.PlatformDefault = False
+              Stroke.Color = xFF2563EB
+              Visible = False
+              XRadius = 11.000000000000000000
+              YRadius = 11.000000000000000000
+              object ActiveToolLabel: TLabel
+                Align = Client
+                HitTest = False
+                StyledSettings = [Family]
+                Size.Width = 108.000000000000000000
+                Size.Height = 24.000000000000000000
+                Size.PlatformDefault = False
+                TextSettings.Font.Size = 11.500000000000000000
+                TextSettings.Font.StyleExt = {00070000000000000004000000}
+                TextSettings.FontColor = xFF1E40AF
+                TextSettings.Trimming = Character
+                TextSettings.WordWrap = False
+              end
+              object ActiveToolResetBtn: TSpeedButton
+                Align = Right
+                Hint = 'Revenir au mode Standard (Esc)'
+                StyledSettings = [Family]
+                Position.X = 116.000000000000000000
+                Size.Width = 22.000000000000000000
+                Size.Height = 24.000000000000000000
+                Size.PlatformDefault = False
+                Text = #215
+                TextSettings.Font.Size = 13.000000000000000000
+                TextSettings.Font.StyleExt = {00070000000000000004000000}
+                TextSettings.FontColor = xFF1E40AF
+                OnClick = ActiveToolResetBtnClick
+              end
             end
             object CoordonneesBtn: TButton
               Align = Left
@@ -245,8 +323,8 @@ object FRegressiMain: TFRegressiMain
               HelpKeyword = 'Coordonn'#233'es'
               Images = ImagesData.ImagesList
               ImageIndex = 16
-              Position.X = 160.000000000000000000
-              Size.Width = 80.000000000000000000
+              Position.X = 296.000000000000000000
+              Size.Width = 66.000000000000000000
               Size.Height = 30.000000000000000000
               Size.PlatformDefault = False
               TabOrder = 1
@@ -259,8 +337,8 @@ object FRegressiMain: TFRegressiMain
               Hint = 'Echelle automatique'
               Images = ImagesData.ImagesList
               ImageIndex = 51
-              Position.X = 240.000000000000000000
-              Size.Width = 64.000000000000000000
+              Position.X = 362.000000000000000000
+              Size.Width = 54.000000000000000000
               Size.Height = 30.000000000000000000
               Size.PlatformDefault = False
               StyleLookup = 'ZoomAutoBtnStyle1'
@@ -273,8 +351,8 @@ object FRegressiMain: TFRegressiMain
               Align = Left
               Images = ImagesData.ImagesList
               ImageIndex = 48
-              Position.X = 304.000000000000000000
-              Size.Width = 80.000000000000000000
+              Position.X = 416.000000000000000000
+              Size.Width = 64.000000000000000000
               Size.Height = 30.000000000000000000
               Size.PlatformDefault = False
               TabOrder = 3
@@ -286,8 +364,8 @@ object FRegressiMain: TFRegressiMain
               Align = Left
               Images = ImagesData.ImagesList
               ImageIndex = 51
-              Position.X = 384.000000000000000000
-              Size.Width = 80.000000000000000000
+              Position.X = 480.000000000000000000
+              Size.Width = 70.000000000000000000
               Size.Height = 30.000000000000000000
               Size.PlatformDefault = False
               TabOrder = 4
@@ -302,8 +380,8 @@ object FRegressiMain: TFRegressiMain
               Images = ImagesData.ImagesList
               ImageIndex = 31
               PopupMenu = VecteursMenu
-              Position.X = 464.000000000000000000
-              Size.Width = 80.000000000000000000
+              Position.X = 550.000000000000000000
+              Size.Width = 74.000000000000000000
               Size.Height = 30.000000000000000000
               Size.PlatformDefault = False
               TabOrder = 6
@@ -311,20 +389,64 @@ object FRegressiMain: TFRegressiMain
               TextSettings.WordWrap = True
               OnClick = VecteursBtnClick
             end
-            object ModeleBtn: TButton
+            object AnimationBtn: TButton
               StaysPressed = True
               Align = Left
+              HelpContext = 815
+              Hint = 'Animation des param'#232'tres'
               Images = ImagesData.ImagesList
-              ImageIndex = 19
-              Margins.Top = 1.000000000000000000
-              Margins.Bottom = 1.000000000000000000
-              Position.Y = 1.000000000000000000
-              Size.Width = 80.000000000000000000
-              Size.Height = 28.000000000000000000
+              ImageIndex = 74
+              Position.X = 624.000000000000000000
+              Size.Width = 82.000000000000000000
+              Size.Height = 30.000000000000000000
               Size.PlatformDefault = False
-              TabOrder = 7
-              Text = 'Mod'#233'le'
-              OnClick = ModeleBtnClick
+              TabOrder = 5
+              Text = 'Animation'
+              TextSettings.WordWrap = True
+              OnClick = AnimationBtnClick
+            end
+            object CopierGrapheBtn: TButton
+              Align = Right
+              Hint = 'Copier l'#39'image du graphe dans le presse-papiers'
+              Images = ImagesData.ImagesList
+              ImageIndex = 12
+              Position.X = 576.000000000000000000
+              Size.Width = 66.000000000000000000
+              Size.Height = 30.000000000000000000
+              Size.PlatformDefault = False
+              TabOrder = 9
+              Text = 'Copier'
+              TextSettings.WordWrap = False
+              OnClick = CopyGraphItem
+            end
+            object ExportPngBtn: TButton
+              Align = Right
+              Hint = 'Exporter le graphe au format PNG'
+              Images = ImagesData.ImagesList
+              ImageIndex = 40
+              Position.X = 642.000000000000000000
+              Size.Width = 56.000000000000000000
+              Size.Height = 30.000000000000000000
+              Size.PlatformDefault = False
+              TabOrder = 10
+              Text = 'PNG'
+              TextSettings.WordWrap = False
+              OnClick = SaveGraphItemClick
+            end
+            object AffichageBtn: TButton
+              Align = Right
+              Hint = 'Options d'#39'affichage et propri'#233't'#233's de courbe'
+              Images = ImagesData.ImagesList
+              ImageIndex = 50
+              PopupMenu = AffichageMenu
+              Position.X = 698.000000000000000000
+              Size.Width = 80.000000000000000000
+              Size.Height = 30.000000000000000000
+              Size.PlatformDefault = False
+              TabOrder = 11
+              Text = 'Affichage'
+              TextSettings.WordWrap = False
+              OnClick = AffichageBtnClick
             end
             object EditBidon: TEdit
               Touch.InteractiveGestures = [LongTap, DoubleTap]
@@ -336,21 +458,39 @@ object FRegressiMain: TFRegressiMain
               Visible = False
               OnKeyDown = EditBidonKeyDown
             end
-            object AnimationBtn: TButton
-              StaysPressed = True
-              Align = Left
-              HelpContext = 815
-              Hint = 'Trac'#233' des vecteurs vitesse / acc'#233'l'#233'ration'
-              Images = ImagesData.ImagesList
-              ImageIndex = 74
-              Position.X = 544.000000000000000000
-              Size.Width = 97.000000000000000000
-              Size.Height = 30.000000000000000000
-              Size.PlatformDefault = False
-              TabOrder = 5
-              Text = 'Animation'
-              TextSettings.WordWrap = True
-              OnClick = AnimationBtnClick
+          end
+          object AffichageMenu: TPopupMenu
+            OnPopup = AffichageMenuPopup
+            Left = 640
+            Top = 40
+            object AffIncertItem: TMenuItem
+              AutoCheck = True
+              Text = 'Incertitudes'
+              OnClick = IncertItemClick
+            end
+            object AffLegendeItem: TMenuItem
+              AutoCheck = True
+              IsChecked = True
+              Text = 'L'#233'gende'
+              OnClick = LegendeItemClick
+            end
+            object AffSep1: TMenuItem
+              Text = '-'
+            end
+            object AffPropCourbeItem: TMenuItem
+              Text = 'Propri'#233't'#233's courbe...'
+              OnClick = ProprieteCourbeClick
+            end
+            object AffSep2: TMenuItem
+              Text = '-'
+            end
+            object AffCopierImgItem: TMenuItem
+              Text = 'Copier image'
+              OnClick = CopyGraphItem
+            end
+            object AffExportPngItem: TMenuItem
+              Text = 'Exporter PNG...'
+              OnClick = SaveGraphItemClick
             end
           end
           object SplitterResidu: TSplitter
@@ -1918,6 +2058,69 @@ object FRegressiMain: TFRegressiMain
             TabOrder = 0
             Text = 'Outils gr.'
             OnClick = CurseurGlbBtnClick
+            object CurseurGlbBtnHighlight: TRectangle
+              Align = Client
+              Fill.Color = x282563EB
+              HitTest = False
+              Margins.Left = 1.000000000000000000
+              Margins.Top = 1.000000000000000000
+              Margins.Right = 1.000000000000000000
+              Margins.Bottom = 1.000000000000000000
+              Size.Width = 78.000000000000000000
+              Size.Height = 28.000000000000000000
+              Size.PlatformDefault = False
+              Stroke.Color = xFF2563EB
+              Stroke.Thickness = 1.500000000000000000
+              Visible = False
+              XRadius = 3.000000000000000000
+              YRadius = 3.000000000000000000
+            end
+          end
+          object ActiveToolGlbPill: TRectangle
+            Align = Left
+            Fill.Color = xFFDBEAFE
+            Margins.Left = 4.000000000000000000
+            Margins.Top = 3.000000000000000000
+            Margins.Right = 4.000000000000000000
+            Margins.Bottom = 3.000000000000000000
+            Padding.Left = 8.000000000000000000
+            Padding.Right = 2.000000000000000000
+            Position.X = 160.000000000000000000
+            Position.Y = 3.000000000000000000
+            Size.Width = 140.000000000000000000
+            Size.Height = 24.000000000000000000
+            Size.PlatformDefault = False
+            Stroke.Color = xFF2563EB
+            Visible = False
+            XRadius = 11.000000000000000000
+            YRadius = 11.000000000000000000
+            object ActiveToolGlbLabel: TLabel
+              Align = Client
+              HitTest = False
+              StyledSettings = [Family]
+              Size.Width = 108.000000000000000000
+              Size.Height = 24.000000000000000000
+              Size.PlatformDefault = False
+              TextSettings.Font.Size = 11.500000000000000000
+              TextSettings.Font.StyleExt = {00070000000000000004000000}
+              TextSettings.FontColor = xFF1E40AF
+              TextSettings.Trimming = Character
+              TextSettings.WordWrap = False
+            end
+            object ActiveToolGlbResetBtn: TSpeedButton
+              Align = Right
+              Hint = 'Revenir au mode Standard (Esc)'
+              StyledSettings = [Family]
+              Position.X = 116.000000000000000000
+              Size.Width = 22.000000000000000000
+              Size.Height = 24.000000000000000000
+              Size.PlatformDefault = False
+              Text = #215
+              TextSettings.Font.Size = 13.000000000000000000
+              TextSettings.Font.StyleExt = {00070000000000000004000000}
+              TextSettings.FontColor = xFF1E40AF
+              OnClick = ActiveToolResetBtnClick
+            end
           end
         end
         object PaintBoxParam: TPaintBox
