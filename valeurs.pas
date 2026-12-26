@@ -121,6 +121,7 @@ type
     ImprimeMenu: TMenuItem;
     ImprimeGridMenu: TMenuItem;
     MajBtn: TButton;
+    MajBtnHighlight: TRectangle;
     RazGridItem: TMenuItem;
     DeltaItem: TMenuItem;
     TreeViewItem14: TTreeViewItem;
@@ -314,6 +315,7 @@ type
       Procedure TraceGridParam;
       procedure Recalculer;
       procedure MajGraphe(typeMaj : integer);
+      procedure UpdateMajBtnHighlight;
   end;
 
 var
@@ -959,6 +961,7 @@ begin
            if LigneSignif<>'' then Memo.Lines.Add(LigneSignif);
            FRegressiMain.WMRegMaj(MajGrandeur);
            Recompiler := not ErreurCompile;
+           UpdateMajBtnHighlight;
            ModifFichier := true;
         end;
      end;
@@ -1267,6 +1270,7 @@ begin // CompileP
         end;
      recompiler := false;
 // car modif du format du texte a remis recompiler à true
+     UpdateMajBtnHighlight;
 end; // CompileP
 
 procedure TFValeurs.MajValeurConstGlb(i,posDebutLigne : integer);
@@ -1311,6 +1315,7 @@ end;
 procedure TFValeurs.MaxiXeditChange(Sender: TObject);
 begin
      MajSimulation := true;
+     UpdateMajBtnHighlight;
 end;
 
 procedure TFValeurs.MaxiXeditKeyDown(Sender: TObject; var Key: Word;
@@ -1363,6 +1368,7 @@ end;
 procedure TFValeurs.UniteXeditChange(Sender: TObject);
 begin
     recompiler := true;
+    UpdateMajBtnHighlight;
 end;
 
 procedure TFValeurs.UniteXeditExit(Sender: TObject);
@@ -1383,6 +1389,12 @@ begin
    MesureCourante := 0;
    MajGridVariab := false;
    Recompiler := false;
+{$IFDEF MACOS}
+   Memo.TextSettings.Font.Family := 'Menlo';
+{$ELSE}
+   Memo.TextSettings.Font.Family := 'Consolas';
+{$ENDIF}
+   UpdateMajBtnHighlight;
    GridVariab.columnWidths[0] := 45;
    GridParam.columnWidths[0] := 45;
    prevenirPi := true;
@@ -1496,12 +1508,32 @@ begin
         modifDlg.Free;
 end;
 
+procedure TFValeurs.UpdateMajBtnHighlight;
+var Dirty : boolean;
+begin
+   Dirty := Recompiler or (MajSimulation and (ModeAcquisition = AcqSimulation));
+   if MajBtnHighlight <> nil then
+      MajBtnHighlight.Visible := Dirty;
+   if Dirty then begin
+      MajBtn.StyledSettings := [TStyledSetting.Family, TStyledSetting.Size];
+      MajBtn.TextSettings.FontColor := $FF1D4ED8;
+      MajBtn.TextSettings.Font.Style := [TFontStyle.fsBold];
+   end else begin
+      MajBtn.StyledSettings := [TStyledSetting.Family, TStyledSetting.Size,
+                                TStyledSetting.Style, TStyledSetting.FontColor];
+      MajBtn.TextSettings.Font.Style := [];
+   end;
+end;
+
 procedure TFValeurs.MemoChange(Sender: TObject);
 begin
      if (pageCourante>0) and
         not(LectureFichier) and
-        not(LecturePage) then
+        not(LecturePage) and
+        not(compilationEnCours) then begin
            Recompiler := true;
+           UpdateMajBtnHighlight;
+     end;
 end;
 
 procedure TFValeurs.MemoKeyDown(Sender: TObject; var Key: Word;
@@ -1557,6 +1589,7 @@ procedure TFValeurs.NombreXSBChange(Sender: TObject);
 begin
      MajSimulation := true;
      VerifMinMax(nil);
+     UpdateMajBtnHighlight;
 end;
 
 procedure TFValeurs.NombreXSBExit(Sender: TObject);
@@ -1567,6 +1600,7 @@ end;
 procedure TFValeurs.nomXeditChange(Sender: TObject);
 begin
    Recompiler := true;
+   UpdateMajBtnHighlight;
 end;
 
 procedure TFValeurs.NomXeditExit(Sender: TObject);
@@ -1963,6 +1997,7 @@ end;
 procedure TFValeurs.LogBoxChange(Sender: TObject);
 begin
      MajSimulation := true;
+     UpdateMajBtnHighlight;
 end;
 
 procedure TFValeurs.FonctionBtnClick(Sender: TObject);
@@ -2180,6 +2215,7 @@ begin
         end;
      compilationEnCours := false;
      MajSimulation := false;
+     UpdateMajBtnHighlight;
 end;
 
 procedure TFValeurs.AppelCoordonnees;

@@ -267,7 +267,11 @@ type
     ExemplesItem: TMenuItem;
     ImageItem: TMenuItem;
     ChronoPhotoMenu: TMenuItem;
+    SplitterAnimation: TSplitter;
     PanelAnimation: TPanel;
+    PanelAnimControls: TPanel;
+    LayoutAnimButtons: TLayout;
+    AnimScrollBox: TVertScrollBox;
     TimerAnimation: TTimer;
     AnimationTB: TTrackBar;
     StopAnimBtn: TButton;
@@ -553,6 +557,7 @@ type
     procedure VerifGrec(Sender : TObject;var Key: Word;var KeyChar: Char;shift : TshiftState);
     procedure UpdateStatusCoords(const AText: string);
     procedure UpdateStatusPageInfo;
+    procedure SetPanelAnimation(NouvelEtat: boolean);
   end;
 
 var
@@ -627,16 +632,20 @@ var i : integer;
     Ltrackbar : TtrackBar;
 begin
      for i := 0 to maxParamAnimation do begin
-         LgroupBox := TgroupBox.create(PanelAnimation);
-         LgroupBox.Parent := PanelAnimation;
-//         LgroupBox.StyledSettings := [TStyledSetting.Family, TStyledSetting.Size, TStyledSetting.Style, TStyledSetting.FontColor];
+         LgroupBox := TgroupBox.create(AnimScrollBox);
+         LgroupBox.Parent := AnimScrollBox;
          LgroupBox.StyledSettings := [];
+         LgroupBox.Padding.Left := 4;
+         LgroupBox.Padding.Right := 4;
+         LgroupBox.Padding.Bottom := 4;
+         LgroupBox.Margins.Bottom := 4;
+         LgroupBox.Position.Y := i * 54;
          LtrackBar := TtrackBar.Create(LgroupBox);
          LtrackBar.Parent := LgroupBox;
          LtrackBar.ControlType := TControlType.platform;
          LtrackBar.Tag := i;
          LgroupBox.Tag := i;
-         LgroupBox.align := TAlignLayout.Bottom;
+         LgroupBox.align := TAlignLayout.Top;
          LtrackBar.align := TAlignLayout.Bottom;
          paramAnimation[i].GroupBoxA := LgroupBox;
          paramAnimation[i].SliderA := LtrackBar;
@@ -666,7 +675,7 @@ begin  // FormCreate
    WebItem.Visible := true;
    LangItem.Visible := true;
 {$ENDIF}
-  PanelAnimation.Visible := false;
+  SetPanelAnimation(false);
   ModifFichier := false;
   NomFichierData := '';
   UpDateMenuItems(nil);
@@ -761,7 +770,7 @@ end;
 procedure TFRegressiMain.CloseAnimBtnClick(Sender: TObject);
 begin
    AnimationBtn.isPressed := false;
-   PanelAnimation.visible := false;
+   SetPanelAnimation(false);
    panelModele.enabled := true;
    modeleBtn.Enabled := true;
    timerAnimation.enabled := false;
@@ -774,6 +783,9 @@ begin
      ModeleBtn.IsPressed := false;
      setPanelModele(false);
      setPanelModeleGlb(false);
+     SetPanelAnimation(false);
+     AnimationBtn.IsPressed := false;
+     TimerAnimation.Enabled := false;
      MemoModele.lines.Clear;
      MemoResultat.lines.Clear;
      MemoModeleGlb.lines.Clear;
@@ -784,6 +796,8 @@ begin
      Fvaleurs.Feuillets.ActiveTab := FValeurs.ExpSheet;
      FValeurs.MesureCourante := 0;
      FValeurs.Memo.lines.Clear;
+     Recompiler := false;
+     FValeurs.UpdateMajBtnHighlight;
      windowTab.ActiveTab := ValeursTab;
      WMRegMaj(MajVide);
      resetEnTete;
@@ -1410,7 +1424,7 @@ begin
           FValeurs.recalculer;
        end;
        if AnimationBtn.isPressed then begin
-          PanelAnimation.visible := true;
+          SetPanelAnimation(true);
           panelModele.enabled := false;
           modeleBtn.Enabled := false;
           timerAnimation.enabled := false;
@@ -2340,6 +2354,8 @@ begin
       FValeurs.Memo.Lines.Add('''Tapez sur une ligne des expressions du type');
       FValeurs.Memo.Lines.Add('''y=3*sin(t)');
       FValeurs.Memo.Lines.Add('''ou sélectionner Fichier/Ouvrir');
+      Recompiler := false;
+      FValeurs.UpdateMajBtnHighlight;
       Aide.text := 'Sélectionner Fichier Nouveau ou Ouvrir';
       windowTab.activeTab := valeursTab;
 end;
@@ -3459,12 +3475,20 @@ begin
      PanelAjusteGlb.Height := HauteurAjuste;
 end;
 
+procedure TFRegressiMain.SetPanelAnimation(NouvelEtat: boolean);
+begin
+   PanelAnimation.Visible := NouvelEtat;
+   SplitterAnimation.Visible := NouvelEtat;
+   if NouvelEtat and (PanelAnimation.Width < 150) then
+      PanelAnimation.Width := 184;
+end;
+
 procedure TFRegressiMain.AnimationBtnClick(Sender: TObject);
 begin
    if (pageCourante=0) or (NbreConstExp=0) or majFichierEnCours then exit;
  //  AnimationBtn.isPressed := not (AnimationBtn.isPressed);
    if AnimationBtn.isPressed then graphe.setAnimation;
-   PanelAnimation.visible := animationBtn.isPressed;
+   SetPanelAnimation(animationBtn.isPressed);
    panelModele.enabled := not AnimationBtn.isPressed;
    modeleBtn.Enabled := not AnimationBtn.isPressed;
    timerAnimation.enabled := false;

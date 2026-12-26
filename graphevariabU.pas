@@ -2524,7 +2524,7 @@ begin
    verifCoord;
    if FRegressiMain.AnimationBtn.isPressed then begin
       verifAnimation;
-      FRegressiMain.PanelAnimation.visible := true;
+      FRegressiMain.SetPanelAnimation(true);
       setStyleAnimation;
    end;
 end; // litConfigXML
@@ -2928,6 +2928,7 @@ begin // ChoixCurseurClick
             savedRecompiler := Recompiler;
             FValeurs.Memo.Lines.Add(nomDer + '=Diff(' + monde[mondeDerivee].axe.nom + ',' + monde[mondeX].axe.nom + ')');
             Recompiler := savedRecompiler;
+            FValeurs.UpdateMajBtnHighlight;
          end;
          if not (ligneRappelTangente in [lrEquivalence, lrTangente]) then
             ligneRappelTangente := lrEquivalence;

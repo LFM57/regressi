@@ -540,18 +540,29 @@ object FValeurs: TFValeurs
       object Memo: TMemo
         Touch.InteractiveGestures = [Pan, LongTap, DoubleTap]
         DataDetectorTypes = []
-        TextSettings.Font.Size = 14.000000000000000000
+        StyledSettings = [Style, FontColor]
+        TextSettings.Font.Family = 'Consolas'
+        TextSettings.Font.Size = 13.000000000000000000
         OnChange = MemoChange
+        OnChangeTracking = MemoChange
         Align = Client
+        Margins.Left = 4.000000000000000000
+        Margins.Top = 4.000000000000000000
+        Margins.Right = 4.000000000000000000
+        Margins.Bottom = 4.000000000000000000
+        Padding.Left = 6.000000000000000000
+        Padding.Top = 4.000000000000000000
+        Padding.Right = 6.000000000000000000
+        Padding.Bottom = 4.000000000000000000
         PopupMenu = PopupMenuExpr
-        Size.Width = 757.000000000000000000
-        Size.Height = 438.000000000000000000
+        Size.Width = 749.000000000000000000
+        Size.Height = 430.000000000000000000
         Size.PlatformDefault = False
         TabOrder = 0
         OnKeyUp = MemoKeyUp
         OnKeyDown = MemoKeyDown
-        Viewport.Width = 749.000000000000000000
-        Viewport.Height = 430.000000000000000000
+        Viewport.Width = 729.000000000000000000
+        Viewport.Height = 414.000000000000000000
       end
       object Panel1: TPanel
         Align = Left
@@ -1168,6 +1179,23 @@ object FValeurs: TFValeurs
           Text = 'Mise '#224' jour'
           TextSettings.WordWrap = True
           OnClick = MajBtnClick
+          object MajBtnHighlight: TRectangle
+            Align = Client
+            Fill.Color = x282563EB
+            HitTest = False
+            Margins.Left = 1.000000000000000000
+            Margins.Top = 1.000000000000000000
+            Margins.Right = 1.000000000000000000
+            Margins.Bottom = 1.000000000000000000
+            Size.Width = 98.000000000000000000
+            Size.Height = 28.000000000000000000
+            Size.PlatformDefault = False
+            Stroke.Color = xFF2563EB
+            Stroke.Thickness = 1.500000000000000000
+            Visible = False
+            XRadius = 3.000000000000000000
+            YRadius = 3.000000000000000000
+          end
         end
       end
       object SimulationGB: TGroupBox

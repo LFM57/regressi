@@ -374,6 +374,135 @@ object FRegressiMain: TFRegressiMain
             Visible = False
             OnPaint = PaintBoxResiduPaint
           end
+          object SplitterAnimation: TSplitter
+            Align = Right
+            Cursor = crHSplit
+            MinSize = 150.000000000000000000
+            Position.X = 588.000000000000000000
+            Position.Y = 30.000000000000000000
+            Size.Width = 6.000000000000000000
+            Size.Height = 419.000000000000000000
+            Size.PlatformDefault = False
+            Visible = False
+          end
+          object PanelAnimation: TPanel
+            Align = Right
+            Position.X = 594.000000000000000000
+            Position.Y = 30.000000000000000000
+            Size.Width = 184.000000000000000000
+            Size.Height = 419.000000000000000000
+            Size.PlatformDefault = False
+            TabOrder = 1
+            Visible = False
+            object PanelAnimControls: TPanel
+              Align = Top
+              Padding.Left = 6.000000000000000000
+              Padding.Top = 4.000000000000000000
+              Padding.Right = 6.000000000000000000
+              Padding.Bottom = 4.000000000000000000
+              Size.Width = 184.000000000000000000
+              Size.Height = 86.000000000000000000
+              Size.PlatformDefault = False
+              TabOrder = 0
+              object AnimationTB: TTrackBar
+                Align = Top
+                CanParentFocus = True
+                Hint = 'Vitesse de l'#39'animation'
+                Max = 500.000000000000000000
+                Min = 10.000000000000000000
+                Orientation = Horizontal
+                Position.X = 6.000000000000000000
+                Position.Y = 4.000000000000000000
+                Size.Width = 172.000000000000000000
+                Size.Height = 19.000000000000000000
+                Size.PlatformDefault = False
+                TabOrder = 0
+                Value = 50.000000000000000000
+                OnChange = TBAnimationChange
+              end
+              object LayoutAnimButtons: TLayout
+                Align = Top
+                Margins.Top = 4.000000000000000000
+                Position.X = 6.000000000000000000
+                Position.Y = 27.000000000000000000
+                Size.Width = 172.000000000000000000
+                Size.Height = 26.000000000000000000
+                Size.PlatformDefault = False
+                TabOrder = 1
+                object PrecedentAnimBtn: TButton
+                  Align = Left
+                  Images = ImagesData.ImagesList
+                  ImageIndex = 72
+                  Margins.Right = 4.000000000000000000
+                  Size.Width = 38.000000000000000000
+                  Size.Height = 26.000000000000000000
+                  Size.PlatformDefault = False
+                  TabOrder = 0
+                  OnClick = PrecedentAnimBtnClick
+                end
+                object PlayAnimBtn: TButton
+                  Align = Left
+                  Images = ImagesData.ImagesList
+                  ImageIndex = 70
+                  Margins.Right = 4.000000000000000000
+                  Position.X = 42.000000000000000000
+                  Size.Width = 38.000000000000000000
+                  Size.Height = 26.000000000000000000
+                  Size.PlatformDefault = False
+                  TabOrder = 1
+                  OnClick = PlayAnimBtnClick
+                end
+                object StopAnimBtn: TButton
+                  Align = Left
+                  Images = ImagesData.ImagesList
+                  ImageIndex = 73
+                  Margins.Right = 4.000000000000000000
+                  Position.X = 84.000000000000000000
+                  Size.Width = 38.000000000000000000
+                  Size.Height = 26.000000000000000000
+                  Size.PlatformDefault = False
+                  TabOrder = 2
+                  OnClick = StopAnimBtnClick
+                end
+                object SuivantAnimBtn: TButton
+                  Align = Left
+                  Images = ImagesData.ImagesList
+                  ImageIndex = 71
+                  Position.X = 126.000000000000000000
+                  Size.Width = 38.000000000000000000
+                  Size.Height = 26.000000000000000000
+                  Size.PlatformDefault = False
+                  TabOrder = 3
+                  OnClick = SuivantAnimBtnClick
+                end
+              end
+              object TitreAnimCB: TCheckBox
+                Align = Top
+                Margins.Top = 4.000000000000000000
+                Position.X = 6.000000000000000000
+                Position.Y = 57.000000000000000000
+                Size.Width = 172.000000000000000000
+                Size.Height = 20.000000000000000000
+                Size.PlatformDefault = False
+                TabOrder = 2
+                Text = 'Bandeau de valeur'
+                OnClick = TitreAnimCBClick
+              end
+            end
+            object AnimScrollBox: TVertScrollBox
+              Align = Client
+              Margins.Left = 4.000000000000000000
+              Margins.Top = 4.000000000000000000
+              Margins.Right = 4.000000000000000000
+              Margins.Bottom = 4.000000000000000000
+              Size.Width = 176.000000000000000000
+              Size.Height = 325.000000000000000000
+              Size.PlatformDefault = False
+              TabOrder = 1
+              Viewport.Width = 176.000000000000000000
+              Viewport.Height = 325.000000000000000000
+            end
+          end
           object ZoneClipBoard: TRectangle
             Align = Client
             Fill.Kind = None
@@ -617,82 +746,6 @@ object FRegressiMain: TFRegressiMain
                 Size.PlatformDefault = False
                 Stroke.Thickness = 2.000000000000000000
                 Visible = False
-              end
-              object PanelAnimation: TPanel
-                Align = Right
-                Position.X = 684.000000000000000000
-                Size.Width = 150.000000000000000000
-                Size.Height = 421.000000000000000000
-                Size.PlatformDefault = False
-                TabOrder = 0
-                object AnimationTB: TTrackBar
-                  Align = Top
-                  CanParentFocus = True
-                  Hint = 'Vitesse de l'#39'animation'
-                  Max = 500.000000000000000000
-                  Min = 10.000000000000000000
-                  Orientation = Horizontal
-                  Size.Width = 150.000000000000000000
-                  Size.Height = 19.000000000000000000
-                  Size.PlatformDefault = False
-                  TabOrder = 0
-                  Value = 50.000000000000000000
-                  OnChange = TBAnimationChange
-                end
-                object StopAnimBtn: TButton
-                  Images = ImagesData.ImagesList
-                  ImageIndex = 73
-                  Position.X = 82.000000000000000000
-                  Position.Y = 25.000000000000000000
-                  Size.Width = 22.000000000000000000
-                  Size.Height = 22.000000000000000000
-                  Size.PlatformDefault = False
-                  TabOrder = 4
-                  OnClick = StopAnimBtnClick
-                end
-                object PlayAnimBtn: TButton
-                  Images = ImagesData.ImagesList
-                  ImageIndex = 70
-                  Position.X = 45.000000000000000000
-                  Position.Y = 25.000000000000000000
-                  Size.Width = 22.000000000000000000
-                  Size.Height = 22.000000000000000000
-                  Size.PlatformDefault = False
-                  TabOrder = 3
-                  OnClick = PlayAnimBtnClick
-                end
-                object PrecedentAnimBtn: TButton
-                  Images = ImagesData.ImagesList
-                  ImageIndex = 72
-                  Position.X = 8.000000000000000000
-                  Position.Y = 25.000000000000000000
-                  Size.Width = 22.000000000000000000
-                  Size.Height = 22.000000000000000000
-                  Size.PlatformDefault = False
-                  TabOrder = 2
-                  OnClick = PrecedentAnimBtnClick
-                end
-                object SuivantAnimBtn: TButton
-                  Images = ImagesData.ImagesList
-                  ImageIndex = 71
-                  Position.X = 120.000000000000000000
-                  Position.Y = 25.000000000000000000
-                  Size.Width = 22.000000000000000000
-                  Size.Height = 22.000000000000000000
-                  Size.PlatformDefault = False
-                  TabOrder = 1
-                  OnClick = SuivantAnimBtnClick
-                end
-                object TitreAnimCB: TCheckBox
-                  Position.X = 8.000000000000000000
-                  Position.Y = 56.000000000000000000
-                  Size.Width = 137.000000000000000000
-                  Size.Height = 19.000000000000000000
-                  Size.PlatformDefault = False
-                  TabOrder = 5
-                  Text = 'Bandeau de valeur'
-                  OnClick = TitreAnimCBClick
-                end
               end
             end
           end
